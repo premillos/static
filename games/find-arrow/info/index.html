@@ -1,0 +1,252 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8faff">
+    
+    <script>
+      (function () {
+        var key = 'tool-atelier-theme';
+        var theme = 'system';
+        try {
+          theme = localStorage.getItem(key) || 'system';
+        } catch (error) {
+          theme = 'system';
+        }
+        document.documentElement.dataset.theme = theme;
+        var dark =
+          theme === 'dark' ||
+          (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+      })();
+      (function () {
+        var key = 'tool-atelier-locale';
+        var locale = 'zh-CN';
+        var stored = null;
+        try {
+          stored = localStorage.getItem(key);
+        } catch (error) {
+          stored = null;
+        }
+        if (stored === 'en' || stored === 'zh-CN') {
+          locale = stored;
+        } else {
+          var languages = [navigator.language].concat(navigator.languages || []);
+          for (var i = 0; i < languages.length; i++) {
+            var lang = String(languages[i] || '').toLowerCase();
+            if (lang.indexOf('zh') === 0) {
+              locale = 'zh-CN';
+              break;
+            }
+            if (lang.indexOf('en') === 0) {
+              locale = 'en';
+              break;
+            }
+          }
+        }
+        document.documentElement.lang = locale;
+      })();
+    </script>
+    <style>
+      /* 首屏加载层：在 Vue 打包资源到达前即可显示，主题与站点变量保持一致。 */
+      #app-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f8faff;
+        color: #202430;
+        opacity: 1;
+        visibility: visible;
+        transition:
+          opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+          visibility 420ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #app-loader.app-loader--hide {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      html[data-theme='dark'] #app-loader {
+        background: #12151c;
+        color: #e8ecf5;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not([data-theme='light']) #app-loader {
+          background: #12151c;
+          color: #e8ecf5;
+        }
+      }
+      body.app-loading {
+        overflow: hidden;
+      }
+      .app-loader-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+        text-align: center;
+      }
+      .app-loader-mark {
+        display: grid;
+        grid-template-columns: repeat(2, 12px);
+        gap: 4px;
+        transform: rotate(-8deg);
+      }
+      .app-loader-mark i {
+        width: 12px;
+        height: 12px;
+        border-radius: 2px;
+        background: #365cf5;
+        animation: app-loader-pulse 1.1s ease-in-out infinite;
+      }
+      .app-loader-mark i:nth-child(2) {
+        background: #8ea6ff;
+        animation-delay: 0.12s;
+      }
+      .app-loader-mark i:nth-child(3) {
+        animation-delay: 0.24s;
+      }
+      .app-loader-mark i:nth-child(4) {
+        background: #8ea6ff;
+        animation-delay: 0.36s;
+      }
+      html[data-theme='dark'] .app-loader-mark i,
+      html[data-theme='dark'] .app-loader-mark i:nth-child(2),
+      html[data-theme='dark'] .app-loader-mark i:nth-child(4) {
+        background: #6b8cff;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not([data-theme='light']) .app-loader-mark i,
+        html:not([data-theme='light']) .app-loader-mark i:nth-child(2),
+        html:not([data-theme='light']) .app-loader-mark i:nth-child(4) {
+          background: #6b8cff;
+        }
+      }
+      .app-loader-title {
+        margin: 4px 0 0;
+        font:
+          650 22px/1.2 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          'PingFang SC',
+          'Microsoft YaHei',
+          sans-serif;
+        letter-spacing: 1px;
+      }
+      .app-loader-sub {
+        margin: 0;
+        font:
+          500 10px/1 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          'PingFang SC',
+          'Microsoft YaHei',
+          sans-serif;
+        letter-spacing: 2.8px;
+        color: #667085;
+      }
+      html[data-theme='dark'] .app-loader-sub {
+        color: #9aa4b8;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not([data-theme='light']) .app-loader-sub {
+          color: #9aa4b8;
+        }
+      }
+      .app-loader-bar {
+        width: 120px;
+        height: 3px;
+        margin-top: 8px;
+        border-radius: 999px;
+        background: rgb(54 92 245 / 16%);
+        overflow: hidden;
+      }
+      .app-loader-bar span {
+        display: block;
+        width: 42%;
+        height: 100%;
+        border-radius: inherit;
+        background: #365cf5;
+        animation: app-loader-slide 1.2s ease-in-out infinite;
+      }
+      html[data-theme='dark'] .app-loader-bar span {
+        background: #6b8cff;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not([data-theme='light']) .app-loader-bar span {
+          background: #6b8cff;
+        }
+      }
+      @keyframes app-loader-pulse {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 0.72;
+        }
+        50% {
+          transform: scale(0.82);
+          opacity: 1;
+        }
+      }
+      @keyframes app-loader-slide {
+        0% {
+          transform: translateX(-120%);
+        }
+        100% {
+          transform: translateX(280%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #app-loader {
+          transition-duration: 0.01ms;
+        }
+        .app-loader-mark i,
+        .app-loader-bar span {
+          animation: none;
+        }
+      }
+    </style>
+    
+    <link rel="icon" href="/static/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png">
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
+    
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="工具工坊">
+    
+    <title>箭头消除 · 游戏介绍 · 工具工坊</title>
+    <meta name="description" content="在浏览器里直接开始箭头消除。看准方向，把直线和弯折箭头移出棋盘，也可以从剪影单独开一局。不用下载。">
+    
+    <script type="module" crossorigin="" src="/static/assets/app-Bbd3EZov.js"></script>
+    <link rel="modulepreload" crossorigin="" href="/static/assets/vue-runtime-DE1ZLTih.js">
+    <link rel="stylesheet" crossorigin="" href="/static/assets/app-EE3gVYVv.css">
+  <link rel="manifest" href="/static/manifest.webmanifest"><link rel="modulepreload" crossorigin="" href="/static/assets/detail-D5D_Nb-X.js"><link rel="stylesheet" href="/static/assets/detail-17DJLp88.css"><link rel="modulepreload" crossorigin="" href="/static/assets/StoreIcon-CVVAvFHr.js"><link rel="stylesheet" href="/static/assets/StoreIcon-QHSjPyds.css"><link rel="canonical" href="https://premillos.github.io/static/games/find-arrow/info/"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:type" content="website"><meta property="og:site_name" content="工具工坊"><meta property="og:locale" content="zh_CN"><meta property="og:title" content="箭头消除 · 游戏介绍 · 工具工坊"><meta property="og:description" content="在浏览器里直接开始箭头消除。看准方向，把直线和弯折箭头移出棋盘，也可以从剪影单独开一局。不用下载。"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="箭头消除 · 游戏介绍 · 工具工坊"><meta name="twitter:description" content="在浏览器里直接开始箭头消除。看准方向，把直线和弯折箭头移出棋盘，也可以从剪影单独开一局。不用下载。"><meta property="og:url" content="https://premillos.github.io/static/games/find-arrow/info/"><script id="structured-data" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://premillos.github.io/static/#website","name":"工具工坊","url":"https://premillos.github.io/static/","inLanguage":"zh-CN"},{"@type":"WebPage","@id":"https://premillos.github.io/static/games/find-arrow/info/#webpage","url":"https://premillos.github.io/static/games/find-arrow/info/","name":"箭头消除 · 游戏介绍 · 工具工坊","description":"在浏览器里直接开始箭头消除。看准方向，把直线和弯折箭头移出棋盘，也可以从剪影单独开一局。不用下载。","inLanguage":"zh-CN","isPartOf":{"@id":"https://premillos.github.io/static/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"工具工坊","item":"https://premillos.github.io/static/"},{"@type":"ListItem","position":2,"name":"网页游戏","item":"https://premillos.github.io/static/games/"},{"@type":"ListItem","position":3,"name":"箭头消除","item":"https://premillos.github.io/static/games/find-arrow/info/"}]}]}</script></head>
+  <body class="app-loading">
+    <noscript><style>
+        #app-loader {
+          display: none !important;
+        }
+        body.app-loading {
+          overflow: auto;
+        }
+      </style>
+      <div class="js-notice">
+        你仍可浏览工具说明；交互功能需要在浏览器中启用 JavaScript。
+      </div></noscript>
+    <div id="app-loader" role="status" aria-live="polite" aria-label="页面加载中">
+      <div class="app-loader-inner">
+        <span class="app-loader-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <p class="app-loader-title">工具工坊</p>
+        <p class="app-loader-sub">TOOL ATELIER</p>
+        <div class="app-loader-bar" aria-hidden="true"><span></span></div>
+      </div>
+    </div>
+    <div id="app" data-server-rendered="true"><!--[--><span hidden="" aria-hidden="true"></span><a class="skip-link" href="#main-content">跳到主要内容</a><div class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div><div class="app-shell"><header class="site-header"><div class="site-header-inner"><a href="/static/" class="brand" aria-label="工具工坊首页"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>工具工坊<small>TOOL ATELIER</small></span></a><div class="site-search" data-v-018321f5=""><label class="tool-search site-search-input" data-v-018321f5=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" data-v-018321f5=""><circle cx="10.5" cy="10.5" r="6.5" data-v-018321f5=""></circle><path d="m16 16 5 5" data-v-018321f5=""></path></svg><input value="" type="search" role="combobox" aria-autocomplete="list" aria-keyshortcuts="/ Control+K Meta+K" aria-controls="site-search-results" aria-label="搜索工具" aria-expanded="false" placeholder="搜索工具、关键词或拼音" maxlength="100" data-v-018321f5=""><kbd class="ui-kbd ui-kbd--small" title="按 / 或 ⌘K 快速聚焦搜索" data-v-018321f5="" data-v-90c8b876=""><!--[-->⌘K<!--]--></kbd></label><!----></div><div class="site-header-actions"><a href="/static/games/" class="theme-toggle header-nav-link router-link-active" aria-label="网页游戏" title="网页游戏"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10c2 0 3 1 3.5 3l1 5c.5 2-1.5 3.5-3 2l-2.5-2h-8l-2.5 2c-1.5 1.5-3.5 0-3-2l1-5C4 8 5 7 7 7Z"></path><path d="M7.5 9.5v4m-2-2h4m5 0h.1m3-1h.1"></path></svg><span class="theme-toggle-label">游戏</span></a><a href="/static/ui/" class="theme-toggle header-nav-link" aria-label="查看组件库" title="查看组件库"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"></rect><rect x="14" y="4" width="6" height="6" rx="1"></rect><rect x="4" y="14" width="6" height="6" rx="1"></rect><rect x="14" y="14" width="6" height="6" rx="1"></rect></svg><span class="theme-toggle-label">组件</span></a><span class="header-actions-divider" aria-hidden="true"></span><!----><button type="button" class="theme-toggle locale-toggle" aria-label="语言" title="语言"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><ellipse cx="12" cy="12" rx="4" ry="9"></ellipse><path d="M3 12h18"></path></svg><span class="theme-toggle-label">中文</span></button><button type="button" class="theme-toggle" aria-label="切换主题，当前：跟随系统" title="跟随系统"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><!--[--><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8m-4-4v4"></path><!--]--></svg><span class="theme-toggle-label">跟随系统</span></button></div></div></header><main id="main-content" class="" tabindex="-1"><!--[--><!--[--><div class="page-content"><div class="route-outlet" data-v-827de433=""><!--[--><section class="store-detail" aria-labelledby="store-detail-title" data-v-c6bae56d=""><a href="/static/games/" class="store-back" data-v-c6bae56d=""><span aria-hidden="true" data-v-c6bae56d="">‹</span> 游戏</a><header class="store-hero" data-v-c6bae56d=""><span class="store-icon" style="width:118px;" aria-hidden="true" data-v-c6bae56d="" data-v-c4809fb7=""><svg viewBox="0 0 96 96" data-v-c4809fb7=""><!--[--><path d="M14 26H56 M46 16L56 26L46 36" data-v-c4809fb7=""></path><path d="M76 18V56 M67 47L76 56L85 47" data-v-c4809fb7=""></path><path d="M66 80H30V50 M21 59L30 50L39 59" data-v-c4809fb7=""></path><!--]--></svg></span><div class="store-hero-copy" data-v-c6bae56d=""><h1 id="store-detail-title" data-v-c6bae56d="">箭头消除</h1><p data-v-c6bae56d="">把箭头移出棋盘</p><a href="/static/games/find-arrow/" class="store-play store-play--large" data-v-c6bae56d="">开始游戏</a></div></header><ul class="store-shots" aria-label="预览" data-v-c6bae56d=""><li class="shot shot--board" data-v-c6bae56d=""><svg viewBox="0 0 96 96" aria-hidden="true" data-v-c6bae56d=""><!--[--><path d="M14 26H56 M46 16L56 26L46 36" data-v-c6bae56d=""></path><path d="M76 18V56 M67 47L76 56L85 47" data-v-c6bae56d=""></path><path d="M66 80H30V50 M21 59L30 50L39 59" data-v-c6bae56d=""></path><!--]--></svg></li><!--[--><li class="shot" style="--shot-color:#ff4f81;" data-v-c6bae56d=""><svg viewBox="-1 -1 18 17" aria-hidden="true" data-v-c6bae56d=""><path d="M2 0h4v1h-4ZM10 0h4v1h-4ZM1 1h6v1h-6ZM9 1h6v1h-6ZM0 2h16v1h-16ZM0 3h16v1h-16ZM0 4h16v1h-16ZM0 5h16v1h-16ZM0 6h16v1h-16ZM0 7h16v1h-16ZM1 8h14v1h-14ZM2 9h12v1h-12ZM3 10h10v1h-10ZM4 11h8v1h-8ZM5 12h6v1h-6ZM6 13h4v1h-4ZM7 14h2v1h-2Z" data-v-c6bae56d=""></path></svg></li><li class="shot" style="--shot-color:#75e6ce;" data-v-c6bae56d=""><svg viewBox="-1 -1 31 24" aria-hidden="true" data-v-c6bae56d=""><path d="M13 0h2v1h-2ZM13 1h5v1h-5ZM12 2h9v1h-9ZM0 3h1v1h-1ZM11 3h13v1h-13ZM0 4h3v1h-3ZM9 4h16v1h-16ZM1 5h3v1h-3ZM8 5h19v1h-19ZM1 6h4v1h-4ZM7 6h20v1h-20ZM1 7h21v1h-21ZM25 7h3v1h-3ZM1 8h21v1h-21ZM25 8h4v1h-4ZM2 9h21v1h-21ZM24 9h5v1h-5ZM3 10h26v1h-26ZM3 11h26v1h-26ZM2 12h25v1h-25ZM1 13h27v1h-27ZM1 14h27v1h-27ZM1 15h4v1h-4ZM7 15h20v1h-20ZM1 16h3v1h-3ZM8 16h18v1h-18ZM0 17h3v1h-3ZM9 17h16v1h-16ZM0 18h1v1h-1ZM11 18h12v1h-12ZM13 19h7v1h-7ZM13 20h5v1h-5ZM13 21h1v1h-1Z" data-v-c6bae56d=""></path></svg></li><li class="shot" style="--shot-color:#6cb6ff;" data-v-c6bae56d=""><svg viewBox="-1 -1 20 20" aria-hidden="true" data-v-c6bae56d=""><path d="M8 0h2v1h-2ZM7 1h4v1h-4ZM6 2h6v1h-6ZM5 3h8v1h-8ZM4 4h10v1h-10ZM3 5h12v1h-12ZM2 6h14v1h-14ZM1 7h16v1h-16ZM0 8h18v1h-18ZM0 9h2v1h-2ZM4 9h10v1h-10ZM16 9h2v1h-2ZM0 10h2v1h-2ZM4 10h10v1h-10ZM16 10h2v1h-2ZM0 11h2v1h-2ZM4 11h10v1h-10ZM16 11h2v1h-2ZM0 12h18v1h-18ZM0 13h18v1h-18ZM0 14h18v1h-18ZM0 15h18v1h-18ZM0 16h18v1h-18ZM0 17h18v1h-18Z" data-v-c6bae56d=""></path></svg></li><!--]--></ul><section class="store-block" aria-labelledby="store-about" data-v-c6bae56d=""><h2 id="store-about" data-v-c6bae56d="">介绍</h2><p data-v-c6bae56d="">在浏览器里直接开始箭头消除。看准方向，把直线和弯折箭头移出棋盘，也可以从剪影单独开一局。不用下载。</p><ul class="store-facts" data-v-c6bae56d=""><!--[--><li data-v-c6bae56d="">沿方向移出</li><li data-v-c6bae56d="">3 条生命</li><li data-v-c6bae56d="">进度留在本地</li><!--]--></ul></section><section class="store-block" aria-labelledby="find-arrow-boards" data-v-c6bae56d=""><h2 id="find-arrow-boards" data-v-c6bae56d="">异形图案</h2><p class="store-lead" data-v-c6bae56d="">从剪影单独开始，这一局的进度不会写进连续闯关。</p><ul class="store-boards" data-v-c6bae56d=""><!--[--><li data-v-c6bae56d=""><a href="/static/games/find-arrow/cat/" class="board-link" data-v-c6bae56d=""><span class="board-mark" style="--shot-color:#c892ff;" aria-hidden="true" data-v-c6bae56d=""><svg viewBox="-1 -1 25 23" data-v-c6bae56d=""><path d="M1 0h2v1h-2ZM20 0h2v1h-2ZM1 1h3v1h-3ZM19 1h3v1h-3ZM1 2h4v1h-4ZM18 2h4v1h-4ZM1 3h5v1h-5ZM7 3h9v1h-9ZM17 3h5v1h-5ZM1 4h21v1h-21ZM1 5h21v1h-21ZM1 6h21v1h-21ZM1 7h21v1h-21ZM1 8h21v1h-21ZM0 9h23v1h-23ZM0 10h6v1h-6ZM8 10h7v1h-7ZM17 10h6v1h-6ZM0 11h6v1h-6ZM8 11h7v1h-7ZM18 11h5v1h-5ZM0 12h6v1h-6ZM8 12h7v1h-7ZM17 12h6v1h-6ZM0 13h23v1h-23ZM0 14h10v1h-10ZM13 14h10v1h-10ZM4 15h7v1h-7ZM12 15h7v1h-7ZM1 16h21v1h-21ZM2 17h19v1h-19ZM3 18h17v1h-17ZM5 19h13v1h-13ZM7 20h9v1h-9Z" data-v-c6bae56d=""></path></svg></span><span class="board-copy" data-v-c6bae56d=""><strong data-v-c6bae56d="">小猫棋盘</strong><small data-v-c6bae56d="">沿着尖耳朵和圆脸的轮廓，一支支移出小猫棋盘上的箭头。</small></span></a></li><li data-v-c6bae56d=""><a href="/static/games/find-arrow/dog/" class="board-link" data-v-c6bae56d=""><span class="board-mark" style="--shot-color:#ffc47a;" aria-hidden="true" data-v-c6bae56d=""><svg viewBox="-1 -1 28 23" data-v-c6bae56d=""><path d="M10 0h6v1h-6ZM3 1h3v1h-3ZM8 1h10v1h-10ZM20 1h3v1h-3ZM2 2h22v1h-22ZM1 3h24v1h-24ZM1 4h24v1h-24ZM1 5h24v1h-24ZM1 6h5v1h-5ZM7 6h12v1h-12ZM20 6h5v1h-5ZM0 7h6v1h-6ZM7 7h12v1h-12ZM20 7h6v1h-6ZM0 8h6v1h-6ZM7 8h1v1h-1ZM10 8h6v1h-6ZM18 8h1v1h-1ZM20 8h6v1h-6ZM0 9h6v1h-6ZM7 9h1v1h-1ZM10 9h6v1h-6ZM18 9h1v1h-1ZM20 9h6v1h-6ZM0 10h6v1h-6ZM7 10h1v1h-1ZM10 10h6v1h-6ZM18 10h1v1h-1ZM20 10h6v1h-6ZM0 11h6v1h-6ZM7 11h12v1h-12ZM20 11h6v1h-6ZM1 12h5v1h-5ZM7 12h4v1h-4ZM15 12h4v1h-4ZM20 12h5v1h-5ZM1 13h5v1h-5ZM7 13h4v1h-4ZM15 13h4v1h-4ZM20 13h5v1h-5ZM1 14h10v1h-10ZM15 14h10v1h-10ZM1 15h24v1h-24ZM2 16h10v1h-10ZM14 16h10v1h-10ZM3 17h20v1h-20ZM7 18h12v1h-12ZM8 19h10v1h-10ZM10 20h6v1h-6Z" data-v-c6bae56d=""></path></svg></span><span class="board-copy" data-v-c6bae56d=""><strong data-v-c6bae56d="">小狗棋盘</strong><small data-v-c6bae56d="">从垂耳和圆鼻子周围找出口，清空小狗剪影里的箭头。</small></span></a></li><li data-v-c6bae56d=""><a href="/static/games/find-arrow/twin-tail/" class="board-link" data-v-c6bae56d=""><span class="board-mark" style="--shot-color:#ff9bc8;" aria-hidden="true" data-v-c6bae56d=""><svg viewBox="-1 -1 28 28" data-v-c6bae56d=""><path d="M2 0h4v1h-4ZM20 0h4v1h-4ZM1 1h6v1h-6ZM19 1h6v1h-6ZM1 2h7v1h-7ZM10 2h6v1h-6ZM18 2h7v1h-7ZM0 3h26v1h-26ZM0 4h26v1h-26ZM0 5h26v1h-26ZM1 6h24v1h-24ZM1 7h24v1h-24ZM1 8h24v1h-24ZM1 9h7v1h-7ZM11 9h4v1h-4ZM18 9h7v1h-7ZM1 10h7v1h-7ZM11 10h4v1h-4ZM18 10h7v1h-7ZM1 11h8v1h-8ZM11 11h4v1h-4ZM17 11h8v1h-8ZM1 12h24v1h-24ZM1 13h11v1h-11ZM14 13h11v1h-11ZM2 14h3v1h-3ZM6 14h14v1h-14ZM21 14h3v1h-3ZM3 15h1v1h-1ZM7 15h12v1h-12ZM22 15h1v1h-1ZM8 16h10v1h-10ZM7 17h12v1h-12ZM7 18h12v1h-12ZM6 19h14v1h-14ZM6 20h14v1h-14ZM6 21h14v1h-14ZM5 22h16v1h-16ZM5 23h16v1h-16ZM5 24h16v1h-16ZM7 25h3v1h-3ZM16 25h3v1h-3Z" data-v-c6bae56d=""></path></svg></span><span class="board-copy" data-v-c6bae56d=""><strong data-v-c6bae56d="">双辫小怪棋盘</strong><small data-v-c6bae56d="">从双辫、圆脸和小脚一路找出口，清空原创小怪棋盘里的箭头。</small></span></a></li><li data-v-c6bae56d=""><a href="/static/games/find-arrow/fish/" class="board-link" data-v-c6bae56d=""><span class="board-mark" style="--shot-color:#75e6ce;" aria-hidden="true" data-v-c6bae56d=""><svg viewBox="-1 -1 31 24" data-v-c6bae56d=""><path d="M13 0h2v1h-2ZM13 1h5v1h-5ZM12 2h9v1h-9ZM0 3h1v1h-1ZM11 3h13v1h-13ZM0 4h3v1h-3ZM9 4h16v1h-16ZM1 5h3v1h-3ZM8 5h19v1h-19ZM1 6h4v1h-4ZM7 6h20v1h-20ZM1 7h21v1h-21ZM25 7h3v1h-3ZM1 8h21v1h-21ZM25 8h4v1h-4ZM2 9h21v1h-21ZM24 9h5v1h-5ZM3 10h26v1h-26ZM3 11h26v1h-26ZM2 12h25v1h-25ZM1 13h27v1h-27ZM1 14h27v1h-27ZM1 15h4v1h-4ZM7 15h20v1h-20ZM1 16h3v1h-3ZM8 16h18v1h-18ZM0 17h3v1h-3ZM9 17h16v1h-16ZM0 18h1v1h-1ZM11 18h12v1h-12ZM13 19h7v1h-7ZM13 20h5v1h-5ZM13 21h1v1h-1Z" data-v-c6bae56d=""></path></svg></span><span class="board-copy" data-v-c6bae56d=""><strong data-v-c6bae56d="">大肥鱼棋盘</strong><small data-v-c6bae56d="">从鱼尾到圆鼓鼓的鱼肚，依次移出围成大肥鱼的箭头。</small></span></a></li><li data-v-c6bae56d=""><a href="/static/games/find-arrow/heart/" class="board-link" data-v-c6bae56d=""><span class="board-mark" style="--shot-color:#ff4f81;" aria-hidden="true" data-v-c6bae56d=""><svg viewBox="-1 -1 18 17" data-v-c6bae56d=""><path d="M2 0h4v1h-4ZM10 0h4v1h-4ZM1 1h6v1h-6ZM9 1h6v1h-6ZM0 2h16v1h-16ZM0 3h16v1h-16ZM0 4h16v1h-16ZM0 5h16v1h-16ZM0 6h16v1h-16ZM0 7h16v1h-16ZM1 8h14v1h-14ZM2 9h12v1h-12ZM3 10h10v1h-10ZM4 11h8v1h-8ZM5 12h6v1h-6ZM6 13h4v1h-4ZM7 14h2v1h-2Z" data-v-c6bae56d=""></path></svg></span><span class="board-copy" data-v-c6bae56d=""><strong data-v-c6bae56d="">爱心棋盘</strong><small data-v-c6bae56d="">折线从心形里面穿出去，先找到没被挡住的那几支。</small></span></a></li><li data-v-c6bae56d=""><a href="/static/games/find-arrow/mug/" class="board-link" data-v-c6bae56d=""><span class="board-mark" style="--shot-color:#d9822b;" aria-hidden="true" data-v-c6bae56d=""><svg viewBox="-1 -1 20 16" data-v-c6bae56d=""><path d="M2 0h14v1h-14ZM2 1h16v1h-16ZM2 2h12v1h-12ZM16 2h2v1h-2ZM2 3h12v1h-12ZM16 3h2v1h-2ZM2 4h16v1h-16ZM2 5h14v1h-14ZM2 6h14v1h-14ZM2 7h14v1h-14ZM2 8h14v1h-14ZM2 9h14v1h-14ZM2 10h14v1h-14ZM0 11h18v1h-18ZM0 12h18v1h-18ZM0 13h18v1h-18Z" data-v-c6bae56d=""></path></svg></span><span class="board-copy" data-v-c6bae56d=""><strong data-v-c6bae56d="">咖啡杯棋盘</strong><small data-v-c6bae56d="">杯身、杯把和杯托的折线互相挡着，要按顺序移出。</small></span></a></li><li data-v-c6bae56d=""><a href="/static/games/find-arrow/mushroom/" class="board-link" data-v-c6bae56d=""><span class="board-mark" style="--shot-color:#ff5a36;" aria-hidden="true" data-v-c6bae56d=""><svg viewBox="-1 -1 20 20" data-v-c6bae56d=""><path d="M6 0h6v1h-6ZM4 1h10v1h-10ZM3 2h12v1h-12ZM2 3h14v1h-14ZM1 4h16v1h-16ZM0 5h18v1h-18ZM0 6h18v1h-18ZM0 7h18v1h-18ZM0 8h18v1h-18ZM0 9h18v1h-18ZM0 10h18v1h-18ZM0 11h18v1h-18ZM7 12h4v1h-4ZM7 13h4v1h-4ZM7 14h4v1h-4ZM7 15h4v1h-4ZM6 16h6v1h-6ZM6 17h6v1h-6Z" data-v-c6bae56d=""></path></svg></span><span class="board-copy" data-v-c6bae56d=""><strong data-v-c6bae56d="">蘑菇棋盘</strong><small data-v-c6bae56d="">菇盖和菇柄里都是弯箭头，出口常常被另一支挡住。</small></span></a></li><li data-v-c6bae56d=""><a href="/static/games/find-arrow/house/" class="board-link" data-v-c6bae56d=""><span class="board-mark" style="--shot-color:#6cb6ff;" aria-hidden="true" data-v-c6bae56d=""><svg viewBox="-1 -1 20 20" data-v-c6bae56d=""><path d="M8 0h2v1h-2ZM7 1h4v1h-4ZM6 2h6v1h-6ZM5 3h8v1h-8ZM4 4h10v1h-10ZM3 5h12v1h-12ZM2 6h14v1h-14ZM1 7h16v1h-16ZM0 8h18v1h-18ZM0 9h2v1h-2ZM4 9h10v1h-10ZM16 9h2v1h-2ZM0 10h2v1h-2ZM4 10h10v1h-10ZM16 10h2v1h-2ZM0 11h2v1h-2ZM4 11h10v1h-10ZM16 11h2v1h-2ZM0 12h18v1h-18ZM0 13h18v1h-18ZM0 14h18v1h-18ZM0 15h18v1h-18ZM0 16h18v1h-18ZM0 17h18v1h-18Z" data-v-c6bae56d=""></path></svg></span><span class="board-copy" data-v-c6bae56d=""><strong data-v-c6bae56d="">小房子棋盘</strong><small data-v-c6bae56d="">屋顶、窗户和墙里的折线叠在一起，不能只点最外圈。</small></span></a></li><!--]--></ul></section><section class="store-block" aria-labelledby="store-info" data-v-c6bae56d=""><h2 id="store-info" data-v-c6bae56d="">信息</h2><dl class="store-info" data-v-c6bae56d=""><div data-v-c6bae56d=""><dt data-v-c6bae56d="">类别</dt><dd data-v-c6bae56d="">休闲</dd></div><div data-v-c6bae56d=""><dt data-v-c6bae56d="">平台</dt><dd data-v-c6bae56d="">浏览器，打开就能玩</dd></div><div data-v-c6bae56d=""><dt data-v-c6bae56d="">价格</dt><dd data-v-c6bae56d="">免费</dd></div></dl><!----></section></section><!--]--></div></div><!--]--><dialog class="clipboard-image-dialog" aria-labelledby="clipboard-title-v-0" aria-describedby="clipboard-description-v-1" data-v-31215231=""><!----></dialog><!--]--></main><footer class="site-footer"><div class="footer-bottom"><div class="footer-brand"><span class="footer-brand-name">工具工坊</span><span class="footer-brand-sep" aria-hidden="true">·</span><span>让繁琐的事，简单一点</span></div><nav class="footer-meta" aria-label="隐私与安全"><a href="/static/" class="">全部工具</a><a href="/static/games/" class="">游戏</a><a href="/static/ui/" class="">组件</a><button type="button" class="text-button footer-link-btn">键盘快捷键</button><a href="/static/privacy/" class="">隐私与安全</a><!----></nav></div></footer><!----></div><!--]--></div>
+  
+
+</body></html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8faff">
+    
+    <script>
+      (function () {
+        var key = 'tool-atelier-theme';
+        var theme = 'system';
+        try {
+          theme = localStorage.getItem(key) || 'system';
+        } catch (error) {
+          theme = 'system';
+        }
+        document.documentElement.dataset.theme = theme;
+        var dark =
+          theme === 'dark' ||
+          (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+      })();
+      (function () {
+        var key = 'tool-atelier-locale';
+        var locale = 'zh-CN';
+        var stored = null;
+        try {
+          stored = localStorage.getItem(key);
+        } catch (error) {
+          stored = null;
+        }
+        if (stored === 'en' || stored === 'zh-CN') {
+          locale = stored;
+        } else {
+          var languages = [navigator.language].concat(navigator.languages || []);
+          for (var i = 0; i < languages.length; i++) {
+            var lang = String(languages[i] || '').toLowerCase();
+            if (lang.indexOf('zh') === 0) {
+              locale = 'zh-CN';
+              break;
+            }
+            if (lang.indexOf('en') === 0) {
+              locale = 'en';
+              break;
+            }
+          }
+        }
+        document.documentElement.lang = locale;
+      })();
+    </script>
+    <style>
+      /* 首屏加载层：在 Vue 打包资源到达前即可显示，主题与站点变量保持一致。 */
+      #app-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f8faff;
+        color: #202430;
+        opacity: 1;
+        visibility: visible;
+        transition:
+          opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+          visibility 420ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #app-loader.app-loader--hide {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      html[data-theme='dark'] #app-loader {
+        background: #12151c;
+        color: #e8ecf5;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not([data-theme='light']) #app-loader {
+          background: #12151c;
+          color: #e8ecf5;
+        }
+      }
+      body.app-loading {
+        overflow: hidden;
+      }
+      .app-loader-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+        text-align: center;
+      }
+      .app-loader-mark {
+        display: grid;
+        grid-template-columns: repeat(2, 12px);
+        gap: 4px;
+        transform: rotate(-8deg);
+      }
+      .app-loader-mark i {
+        width: 12px;
+        height: 12px;
+        border-radius: 2px;
+        background: #365cf5;
+        animation: app-loader-pulse 1.1s ease-in-out infinite;
+      }
+      .app-loader-mark i:nth-child(2) {
+        background: #8ea6ff;
+        animation-delay: 0.12s;
+      }
+      .app-loader-mark i:nth-child(3) {
+        animation-delay: 0.24s;
+      }
+      .app-loader-mark i:nth-child(4) {
+        background: #8ea6ff;
+        animation-delay: 0.36s;
+      }
+      html[data-theme='dark'] .app-loader-mark i,
+      html[data-theme='dark'] .app-loader-mark i:nth-child(2),
+      html[data-theme='dark'] .app-loader-mark i:nth-child(4) {
+        background: #6b8cff;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not([data-theme='light']) .app-loader-mark i,
+        html:not([data-theme='light']) .app-loader-mark i:nth-child(2),
+        html:not([data-theme='light']) .app-loader-mark i:nth-child(4) {
+          background: #6b8cff;
+        }
+      }
+      .app-loader-title {
+        margin: 4px 0 0;
+        font:
+          650 22px/1.2 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          'PingFang SC',
+          'Microsoft YaHei',
+          sans-serif;
+        letter-spacing: 1px;
+      }
+      .app-loader-sub {
+        margin: 0;
+        font:
+          500 10px/1 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          'PingFang SC',
+          'Microsoft YaHei',
+          sans-serif;
+        letter-spacing: 2.8px;
+        color: #667085;
+      }
+      html[data-theme='dark'] .app-loader-sub {
+        color: #9aa4b8;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not([data-theme='light']) .app-loader-sub {
+          color: #9aa4b8;
+        }
+      }
+      .app-loader-bar {
+        width: 120px;
+        height: 3px;
+        margin-top: 8px;
+        border-radius: 999px;
+        background: rgb(54 92 245 / 16%);
+        overflow: hidden;
+      }
+      .app-loader-bar span {
+        display: block;
+        width: 42%;
+        height: 100%;
+        border-radius: inherit;
+        background: #365cf5;
+        animation: app-loader-slide 1.2s ease-in-out infinite;
+      }
+      html[data-theme='dark'] .app-loader-bar span {
+        background: #6b8cff;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not([data-theme='light']) .app-loader-bar span {
+          background: #6b8cff;
+        }
+      }
+      @keyframes app-loader-pulse {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 0.72;
+        }
+        50% {
+          transform: scale(0.82);
+          opacity: 1;
+        }
+      }
+      @keyframes app-loader-slide {
+        0% {
+          transform: translateX(-120%);
+        }
+        100% {
+          transform: translateX(280%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #app-loader {
+          transition-duration: 0.01ms;
+        }
+        .app-loader-mark i,
+        .app-loader-bar span {
+          animation: none;
+        }
+      }
+    </style>
+    
+    <link rel="icon" href="/static/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png">
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
+    
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="工具工坊">
+    
+    <title>小房子棋盘 · 工具工坊</title>
+    <meta name="description" content="屋顶、窗户和墙里的折线叠在一起，不能只点最外圈。">
+    
+    <script type="module" crossorigin="" src="/static/assets/app-Bbd3EZov.js"></script>
+    <link rel="modulepreload" crossorigin="" href="/static/assets/vue-runtime-DE1ZLTih.js">
+    <link rel="stylesheet" crossorigin="" href="/static/assets/app-EE3gVYVv.css">
+  <link rel="manifest" href="/static/manifest.webmanifest"><link rel="modulepreload" crossorigin="" href="/static/assets/index-D4q-XmFs.js"><link rel="stylesheet" href="/static/assets/index-CReEWnwZ.css"><link rel="modulepreload" crossorigin="" href="/static/assets/UiRangeInput-Ch349URg.js"><link rel="canonical" href="https://premillos.github.io/static/games/find-arrow/house/"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:type" content="website"><meta property="og:site_name" content="工具工坊"><meta property="og:locale" content="zh_CN"><meta property="og:title" content="小房子棋盘 · 工具工坊"><meta property="og:description" content="屋顶、窗户和墙里的折线叠在一起，不能只点最外圈。"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="小房子棋盘 · 工具工坊"><meta name="twitter:description" content="屋顶、窗户和墙里的折线叠在一起，不能只点最外圈。"><meta property="og:url" content="https://premillos.github.io/static/games/find-arrow/house/"><script id="structured-data" type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://premillos.github.io/static/#website","name":"工具工坊","url":"https://premillos.github.io/static/","inLanguage":"zh-CN"},{"@type":"WebPage","@id":"https://premillos.github.io/static/games/find-arrow/house/#webpage","url":"https://premillos.github.io/static/games/find-arrow/house/","name":"小房子棋盘 · 工具工坊","description":"屋顶、窗户和墙里的折线叠在一起，不能只点最外圈。","inLanguage":"zh-CN","isPartOf":{"@id":"https://premillos.github.io/static/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"工具工坊","item":"https://premillos.github.io/static/"},{"@type":"ListItem","position":2,"name":"网页游戏","item":"https://premillos.github.io/static/games/"},{"@type":"ListItem","position":3,"name":"小房子棋盘","item":"https://premillos.github.io/static/games/find-arrow/house/"}]}]}</script></head>
+  <body class="app-loading">
+    <noscript><style>
+        #app-loader {
+          display: none !important;
+        }
+        body.app-loading {
+          overflow: auto;
+        }
+      </style>
+      <div class="js-notice">
+        你仍可浏览工具说明；交互功能需要在浏览器中启用 JavaScript。
+      </div></noscript>
+    <div id="app-loader" role="status" aria-live="polite" aria-label="页面加载中">
+      <div class="app-loader-inner">
+        <span class="app-loader-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <p class="app-loader-title">工具工坊</p>
+        <p class="app-loader-sub">TOOL ATELIER</p>
+        <div class="app-loader-bar" aria-hidden="true"><span></span></div>
+      </div>
+    </div>
+    <div id="app" data-server-rendered="true"><!--[--><span hidden="" aria-hidden="true"></span><a class="skip-link" href="#main-content">跳到主要内容</a><div class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div><div class="app-shell--fullscreen app-shell"><!----><main id="main-content" class="main-content--fullscreen" tabindex="-1"><!--[--><!--[--><div class="page-content page-content--fullscreen"><div class="route-outlet" data-v-827de433=""><!--[--><section class="arrow-game" aria-labelledby="arrow-title" data-v-91465ce7=""><h1 id="arrow-title" class="visually-hidden" data-v-91465ce7="">小房子棋盘</h1><p id="arrow-rules" class="visually-hidden" data-v-91465ce7="">轻点出口畅通的箭头将它移出棋盘。鼠标点到受阻箭头会扣 1 条生命，并短暂标出挡住它的那一支。触屏第一次只会提示，再点同一支才扣生命。长按或按 H 预览，提示按钮会标出一条畅通的箭头且不扣生命。进行中可重开本局。双指、滚轮或拖动进度条下的滑块可缩放，滑到最左即还原，放大后可拖动，键盘可用加号、减号和 0。</p><div class="game-scene" style="--board-proportion:1;" data-v-91465ce7=""><div class="game-hud" data-v-91465ce7=""><div class="hud-side" data-v-91465ce7=""><a href="/static/games/" class="hud-button" aria-label="返回游戏目录" title="返回游戏目录" data-v-91465ce7=""><span aria-hidden="true" data-v-91465ce7="">←</span></a><button class="hud-button button hud-button" aria-label="重开本局" title="重开本局" type="button" disabled="" data-v-91465ce7="" data-v-a32f6d6d=""><!----><!--[--><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" data-v-91465ce7=""><path d="M19.5 12a7.5 7.5 0 1 1-2.1-5.2" data-v-91465ce7=""></path><path d="M19.6 4.5v4.2h-4.2" data-v-91465ce7=""></path></svg><!--]--></button></div><div class="hud-status" data-v-91465ce7=""><div class="life-hearts" role="img" aria-label="生命 3/3" data-v-91465ce7=""><!--[--><span aria-hidden="true" class="life-heart" data-v-91465ce7=""><span data-v-91465ce7="">♥</span></span><span aria-hidden="true" class="life-heart" data-v-91465ce7=""><span data-v-91465ce7="">♥</span></span><span aria-hidden="true" class="life-heart" data-v-91465ce7=""><span data-v-91465ce7="">♥</span></span><!--]--></div><div class="clear-meter" role="progressbar" aria-valuemin="0" aria-valuemax="56" aria-valuenow="0" aria-label="已移出 0 支，还剩 56 支" data-v-91465ce7=""><span class="clear-meter-fill" style="width:0%;" data-v-91465ce7=""></span><span class="clear-meter-count" aria-hidden="true" data-v-91465ce7="">56</span></div></div><div class="hud-side hud-side--end" data-v-91465ce7=""><button class="hud-button hud-button--hint button hud-button hud-button--hint" aria-label="提示一条可消除的箭头" title="提示一条可消除的箭头" type="button" data-v-91465ce7="" data-v-a32f6d6d=""><!----><!--[--><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" data-v-91465ce7=""><path d="M12 4.5a4.2 4.2 0 0 0-2.2 7.8c.4.3.7.8.7 1.3V15h3v-1.4c0-.5.3-1 .7-1.3A4.2 4.2 0 0 0 12 4.5Z" data-v-91465ce7=""></path><path d="M10 17h4M10.6 19h2.8" data-v-91465ce7=""></path></svg><!--]--></button><button class="hud-button sound-button button hud-button sound-button" aria-label="游戏音效" aria-pressed="true" title="关闭音效" type="button" data-v-91465ce7="" data-v-a32f6d6d=""><!----><!--[--><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" data-v-91465ce7=""><path d="M4 9v6h4l5 4V5L8 9H4Z" data-v-91465ce7=""></path><path d="M16 9a4.5 4.5 0 0 1 0 6m2-8a7 7 0 0 1 0 10" data-v-91465ce7=""></path></svg><!--]--></button></div><div class="zoom-dock" data-v-91465ce7=""><svg class="zoom-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-v-91465ce7=""><circle cx="10.5" cy="10.5" r="6" data-v-91465ce7=""></circle><path d="m15 15 4.5 4.5M8 10.5h5" data-v-91465ce7=""></path></svg><div class="zoom-slider ui-range" style="" aria-valuetext="1.0×" role="slider" tabindex="0" aria-valuemin="1" aria-valuemax="3.5" aria-valuenow="0" aria-label="缩放棋盘" data-v-91465ce7="" data-v-00e32312=""><div class="ui-range-rail" data-v-00e32312=""><div class="ui-range-fill" style="width:0%;" data-v-00e32312=""></div></div><div class="ui-range-thumb" style="left:0%;" data-v-00e32312=""><!----></div></div><svg class="zoom-icon zoom-icon--in" viewBox="0 0 24 24" fill="none" aria-hidden="true" data-v-91465ce7=""><circle cx="10.5" cy="10.5" r="6" data-v-91465ce7=""></circle><path d="m15 15 4.5 4.5M8 10.5h5M10.5 8v5" data-v-91465ce7=""></path></svg><span class="zoom-value" aria-hidden="true" data-v-91465ce7="">1.0×</span></div><div class="feedback-dock" data-v-91465ce7=""><div class="play-feedback" role="status" data-v-91465ce7=""><span class="search-note search-note--guide" data-v-91465ce7="">沿箭头方向找出口，畅通就点它</span><!----></div><!--[--><!----><!--]--></div></div><div class="arena" data-v-91465ce7=""><div role="group" class="arrow-board" aria-label="箭头消除棋盘" aria-describedby="arrow-rules" style="aspect-ratio:18 / 18;" data-zoom="1" data-v-91465ce7="" data-v-fae9778f=""><canvas class="board-canvas" aria-hidden="true" style="" data-v-fae9778f=""></canvas><canvas class="flight-canvas" aria-hidden="true" data-v-fae9778f=""></canvas><!----><!--[--><button class="visually-hidden arrow-piece" data-arrow-id="0" style="left:41.66666666666667%;top:97.22222222222221%;" type="button" aria-label="尖端在第 18 行第 8 列，朝下" data-v-fae9778f="">↓</button><button class="visually-hidden arrow-piece" data-arrow-id="1" style="left:2.7777777777777777%;top:86.11111111111111%;" type="button" aria-label="尖端在第 16 行第 1 列，朝左" data-v-fae9778f="">←</button><button class="visually-hidden arrow-piece" data-arrow-id="2" style="left:97.22222222222221%;top:80.55555555555556%;" type="button" aria-label="尖端在第 15 行第 18 列，朝右" data-v-fae9778f="">→</button><button class="visually-hidden arrow-piece" data-arrow-id="3" style="left:8.333333333333332%;top:41.66666666666667%;" type="button" aria-label="尖端在第 8 行第 2 列，朝上" data-v-fae9778f="">↑</button><button class="visually-hidden arrow-piece" data-arrow-id="4" style="left:8.333333333333332%;top:52.77777777777778%;" type="button" aria-label="尖端在第 10 行第 2 列，朝上" data-v-fae9778f="">↑</button><button class="visually-hidden arrow-piece" data-arrow-id="5" style="left:19.444444444444446%;top:75%;" type="button" aria-label="尖端在第 14 行第 4 列，朝左" data-v-fae9778f="">←</button><button class="visually-hidden arrow-piece" data-arrow-id="6" style="left:36.11111111111111%;top:75%;" type="button" aria-label="尖端在第 14 行第 7 列，朝左" data-v-fae9778f="">←</button><button class="visually-hidden arrow-piece" data-arrow-id="7" style="left:58.333333333333336%;top:75%;" type="button" aria-label="尖端在第 14 行第 11 列，朝左" data-v-fae9778f="">←</button><button class="visually-hidden arrow-piece" data-arrow-id="8" style="left:80.55555555555556%;top:80.55555555555556%;" type="button" aria-label="尖端在第 15 行第 15 列，朝下" data-v-fae9778f="">↓</button><button class="visually-hidden arrow-piece" data-arrow-id="9" style="left:91.66666666666666%;top:75%;" type="button" aria-label="尖端在第 14 行第 17 列，朝右" data-v-fae9778f="">→</button><button class="visually-hidden arrow-piece" data-arrow-id="10" style="left:41.66666666666667%;top:86.11111111111111%;" type="button" aria-label="尖端在第 16 行第 8 列，朝下" data-v-fae9778f="">↓</button><button class="visually-hidden arrow-piece" data-arrow-id="11" style="left:75%;top:69.44444444444444%;" type="button" aria-label="尖端在第 13 行第 14 列，朝右" data-v-fae9778f="">→</button><button class="visually-hidden arrow-piece" data-arrow-id="12" style="left:80.55555555555556%;top:47.22222222222222%;" type="button" aria-label="尖端在第 9 行第 15 列，朝下" data-v-fae9778f="">↓</button><button class="visually-hidden arrow-piece" data-arrow-id="13" style="left:58.333333333333336%;top:30.555555555555557%;" type="button" aria-label="尖端在第 6 行第 11 列，朝右" data-v-fae9778f="">→</button><button class="visually-hidden arrow-piece" data-arrow-id="14" style="left:13.88888888888889%;top:41.66666666666667%;" type="button" aria-label="尖端在第 8 行第 3 列，朝左" data-v-fae9778f="">←</button><button class="visually-hidden arrow-piece" data-arrow-id="15" style="left:36.11111111111111%;top:41.66666666666667%;" type="button" aria-label="尖端在第 8 行第 7 列，朝左" data-v-fae9778f="">←</button><button class="visually-hidden arrow-piece" data-arrow-id="16" style="left:36.11111111111111%;top:58.333333333333336%;" type="button" aria-label="尖端在第 11 行第 7 列，朝右" data-v-fae9778f="">→</button><button class="visually-hidden arrow-piece" data-arrow-id="17" style="left:25%;top:86.11111111111111%;" type="button" aria-label="尖端在第 16 行第 5 列，朝左" data-v-fae9778f="">←</button><button class="visually-hidden arrow-piece" data-arrow-id="18" style="left:52.77777777777778%;top:52.77777777777778%;" type="button" aria-label="尖端在第 10 行第 10 列，朝下" data-v-fae9778f="">↓</button><button class="visually-hidden arrow-piece" data-arrow-id="19" style="left:52.77777777777778%;top:25%;" type="button" aria-label="尖端在第 5 行第 10 列，朝下" data-v-fae9778f="">↓</button><button class="visually-hidden arrow-piece" data-arrow-id="20" style="left:47.22222222222222%;top:69.44444444444444%;" type="button" aria-label="尖端在第 13 行第 9 列，朝右" data-v-fae9778f="">→</button><button class="visually-hidden arrow-piece" data-arrow-id="21" style="left:63.888888888888886%;top:86.11111111111111%;" type="button" aria-label="尖端在第 16 行第 12 列，朝右" data-v-fae9778f="">→</button><button class="visually-hidden arrow-piece" data-arrow-id="22" style="left:97.22222222222221%;top:52.77777777777778%;" type="button" aria-label="尖端在第 10 行第 18 列，朝下" data-v-fae9778f="">↓</button><button class="visually-hidden arrow-piece" data-arrow-id="23" style="left:91.66666666666666%;top:91.66666666666666%;" type="button" aria-label="尖端在第 17 行第 17 列，朝右" data-v-fae9778f="">→</button><button class="visually-hidden arrow-piece" data-arrow-id="24" style="left:91.66666666666666%;top:52.77777777777778%;" type="button" aria-label="尖端在第 10 行第 17 列，朝下" data-v-fae9778f="">↓</button><button class="visually-hidden arrow-piece" data-arrow-id="25" style="left:8.333333333333332%;top:69.44444444444444%;" type="button" aria-label="尖端在第 13 行第 2 列，朝左" data-v-fae9778f="">←</button><button class="visually-hidden arrow-piece" data-arrow-id="26" style="left:19.444444444444446%;top:69.44444444444444%;" type="button" aria-label="尖端在第 13 行第 4 列，朝左" data-v-fae9778f="">←</button><button class="visually-hidden arrow-piece" data-arrow-id="27" style="left:86.11111111111111%;top:47.22222222222222%;" type="button" aria-label="尖端在第 9 行第 16 列，朝下" data-v-fae9778f="">↓</button><button class="visually-hidden arrow-piece" data-arrow-id="28" style="left:63.888888888888886%;top:52.77777777777778%;" type="button" aria-label="尖端在第 10 行第 12 列，朝右" data-v-fae9778f="">→</button><button class="visually-hidden arrow-piece" data-arrow-id="29" style="left:75%;top:41.66666666666667%;" type="button" aria-label="尖端在第 8 行第 14 列，朝右" data-v-fae9778f="">→</button><button class="visually-hidden arrow-piece" data-arrow-id="30" style="left:75%;top:36.11111111111111%;" type="button" aria-label="尖端在第 7 行第 14 列，朝右" data-v-fae9778f="">→</button><button class="visually-hidden arrow-piece" data-arrow-id="31" style="left:47.22222222222222%;top:36.11111111111111%;" type="button" aria-label="尖端在第 7 行第 9 列，朝右" data-v-fae9778f="">→</button><button class="visually-hidden arrow-piece" data-arrow-id="32" style="left:41.66666666666667%;top:30.555555555555557%;" type="button" aria-label="尖端在第 6 行第 8 列，朝下" data-v-fae9778f="">↓</button><button class="visually-hidden arrow-piece" data-arrow-id="33" style="left:36.11111111111111%;top:36.11111111111111%;" type="button" aria-label="尖端在第 7 行第 7 列，朝右" data-v-fae9778f="">→</button><button class="visually-hidden arrow-piece" data-arrow-id="34" style="left:25%;top:36.11111111111111%;" type="button" aria-label="尖端在第 7 行第 5 列，朝右" data-v-fae9778f="">→</button><button class="visually-hidden arrow-piece" data-arrow-id="35" style="left:75%;top:91.66666666666666%;" type="button" aria-label="尖端在第 17 行第 14 列，朝右" data-v-fae9778f="">→</button><button class="visually-hidden arrow-piece" data-arrow-id="36" style="left:75%;top:80.55555555555556%;" type="button" aria-label="尖端在第 15 行第 14 列，朝下" data-v-fae9778f="">↓</button><button class="visually-hidden arrow-piece" data-arrow-id="37" style="left:63.888888888888886%;top:80.55555555555556%;" type="button" aria-label="尖端在第 15 行第 12 列，朝右" data-v-fae9778f="">→</button><button class="visually-hidden arrow-piece" data-arrow-id="38" style="left:63.888888888888886%;top:25%;" type="button" aria-label="尖端在第 5 行第 12 列，朝下" data-v-fae9778f="">↓</button><button class="visually-hidden arrow-piece" data-arrow-id="39" style="left:58.333333333333336%;top:47.22222222222222%;" type="button" aria-label="尖端在第 9 行第 11 列，朝下" data-v-fae9778f="">↓</button><button class="visually-hidden arrow-piece" data-arrow-id="40" style="left:58.333333333333336%;top:25%;" type="button" aria-label="尖端在第 5 行第 11 列，朝下" data-v-fae9778f="">↓</button><button class="visually-hidden arrow-piece" data-arrow-id="41" style="left:19.444444444444446%;top:47.22222222222222%;" type="button" aria-label="尖端在第 9 行第 4 列，朝右" data-v-fae9778f="">→</button><button class="visually-hidden arrow-piece" data-arrow-id="42" style="left:13.88888888888889%;top:91.66666666666666%;" type="button" aria-label="尖端在第 17 行第 3 列，朝上" data-v-fae9778f="">↑</button><button class="visually-hidden arrow-piece" data-arrow-id="43" style="left:25%;top:80.55555555555556%;" type="button" aria-label="尖端在第 15 行第 5 列，朝右" data-v-fae9778f="">→</button><button class="visually-hidden arrow-piece" data-arrow-id="44" style="left:8.333333333333332%;top:80.55555555555556%;" type="button" aria-label="尖端在第 15 行第 2 列，朝右" data-v-fae9778f="">→</button><button class="visually-hidden arrow-piece" data-arrow-id="45" style="left:8.333333333333332%;top:91.66666666666666%;" type="button" aria-label="尖端在第 17 行第 2 列，朝上" data-v-fae9778f="">↑</button><button class="visually-hidden arrow-piece" data-arrow-id="46" style="left:69.44444444444444%;top:19.444444444444446%;" type="button" aria-label="尖端在第 4 行第 13 列，朝上" data-v-fae9778f="">↑</button><button class="visually-hidden arrow-piece" data-arrow-id="47" style="left:2.7777777777777777%;top:47.22222222222222%;" type="button" aria-label="尖端在第 9 行第 1 列，朝上" data-v-fae9778f="">↑</button><button class="visually-hidden arrow-piece" data-arrow-id="48" style="left:2.7777777777777777%;top:91.66666666666666%;" type="button" aria-label="尖端在第 17 行第 1 列，朝上" data-v-fae9778f="">↑</button><button class="visually-hidden arrow-piece" data-arrow-id="49" style="left:19.444444444444446%;top:91.66666666666666%;" type="button" aria-label="尖端在第 17 行第 4 列，朝左" data-v-fae9778f="">←</button><button class="visually-hidden arrow-piece" data-arrow-id="50" style="left:58.333333333333336%;top:8.333333333333332%;" type="button" aria-label="尖端在第 2 行第 11 列，朝上" data-v-fae9778f="">↑</button><button class="visually-hidden arrow-piece" data-arrow-id="51" style="left:47.22222222222222%;top:13.88888888888889%;" type="button" aria-label="尖端在第 3 行第 9 列，朝右" data-v-fae9778f="">→</button><button class="visually-hidden arrow-piece" data-arrow-id="52" style="left:36.11111111111111%;top:91.66666666666666%;" type="button" aria-label="尖端在第 17 行第 7 列，朝上" data-v-fae9778f="">↑</button><button class="visually-hidden arrow-piece" data-arrow-id="53" style="left:30.555555555555557%;top:19.444444444444446%;" type="button" aria-label="尖端在第 4 行第 6 列，朝上" data-v-fae9778f="">↑</button><button class="visually-hidden arrow-piece" data-arrow-id="54" style="left:47.22222222222222%;top:2.7777777777777777%;" type="button" aria-label="尖端在第 1 行第 9 列，朝左" data-v-fae9778f="">←</button><button class="visually-hidden arrow-piece" data-arrow-id="55" style="left:47.22222222222222%;top:86.11111111111111%;" type="button" aria-label="尖端在第 16 行第 9 列，朝上" data-v-fae9778f="">↑</button><!--]--></div><!----></div></div></section><!--]--></div></div><!--]--><dialog class="clipboard-image-dialog" aria-labelledby="clipboard-title-v-0" aria-describedby="clipboard-description-v-1" data-v-31215231=""><!----></dialog><!--]--></main><!----><!----></div><!--]--></div>
+  
+
+</body></html>
